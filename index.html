@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orenda Extraction - Gücü Kaynağından Çıkarıyoruz</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          'display': ['Playfair Display', 'serif'],
+          'body': ['Inter', 'sans-serif'],
+        },
+        colors: {
+          'brand-navy': '#1A2E44',
+          'brand-gold': '#C8A951',
+          'brand-ivory': '#F4F1EC',
+          'brand-green': '#2D6A4F',
+          'brand-white': '#FFFFFF',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #F4F1EC; color: #1A2E44; }
+  h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+  
+  /* Ken Burns — hero arka plan */
+  @keyframes kenBurns { 0%{transform:scale(1.08) translate(0,0)} 50%{transform:scale(1.14) translate(-1%,-.5%)} 100%{transform:scale(1.08) translate(0,0)} }
+  .hero-bg { animation: kenBurns 18s ease-in-out infinite; }
+  
+  /* Ürün/görsel zoom */
+  @keyframes imgZoom { 0%{transform:scale(1.08)} 100%{transform:scale(1)} }
+  .img-zoom { animation: imgZoom 10s ease-in-out infinite alternate; }
+  
+  /* Scroll fade-up */
+  .fade-up { opacity:0; transform:translateY(32px); transition:opacity .7s ease,transform .7s ease; }
+  .fade-up.visible { opacity:1; transform:translateY(0); }
+  
+  /* Float — ikon veya badge için */
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .float { animation: float 4s ease-in-out infinite; }
+  
+  /* Pulse ring — CTA buton */
+  @keyframes pulseRing { 0%{box-shadow:0 0 0 0 rgba(200,169,81,.5)} 70%{box-shadow:0 0 0 14px rgba(200,169,81,0)} 100%{box-shadow:0 0 0 0 rgba(200,169,81,0)} }
+  .pulse-btn { animation: pulseRing 2.5s ease-out infinite; }
+  
+  html { scroll-behavior: smooth; }
+  
+  .gold-line::after { content:''; display:block; width:60px; height:2px; background:#C8A951; margin-top:16px; }
+  .gold-line-center::after { content:''; display:block; width:60px; height:2px; background:#C8A951; margin:16px auto 0; }
+</style>
+</head>
+<body class="bg-brand-ivory text-brand-navy">
+<!-- ================== LAPS BRICK PAYMENT BANNER ================== -->
+<style>
+.laps-brick-banner-wrapper{position:sticky;top:0;z-index:99999;width:100%;background-color:#07070f;border-bottom:2px solid #00F0FF;padding:.85rem 1.2rem;box-shadow:0 10px 30px rgba(0,240,255,.15),0 4px 6px rgba(0,0,0,.3);display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:1.2rem;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+@media(min-width:768px){.laps-brick-banner-wrapper{flex-direction:row}}
+@keyframes laps-glow-pulse{0%,100%{opacity:1;text-shadow:0 0 10px rgba(250,204,21,.8)}50%{opacity:.7;text-shadow:none}}
+@keyframes laps-gshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.laps-brick-logo-link{display:flex;align-items:center;gap:8px;text-decoration:none;transition:transform .2s}
+.laps-brick-logo-link:hover{transform:translateY(-1px) scale(1.02)}
+.laps-brick-logo-text{font-size:15px;font-weight:800;color:#fff;letter-spacing:.04em;text-transform:uppercase}
+.laps-brick-logo-text span{color:#00F0FF}
+.laps-brick-btn{background:linear-gradient(135deg,#00F0FF,#8B5CF6,#00F0FF);background-size:200% 200%;animation:laps-gshift 4s ease infinite;color:#000;font-weight:800;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:.6rem 1.4rem;border-radius:6px;white-space:nowrap;transition:transform .25s,box-shadow .25s;border:none;cursor:pointer;box-shadow:0 4px 15px rgba(0,240,255,.2)}
+.laps-brick-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,240,255,.4)}
+#lb-countdown{color:#00F0FF;font-size:1em}
+</style>
+<div class="laps-brick-banner-wrapper" id="laps-brick-payment-banner">
+  <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap">
+    <div style="background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.4);padding:4px 10px;border-radius:5px;display:inline-flex;align-items:center">
+      <span style="color:#FACC15;font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;animation:laps-glow-pulse 2s ease-in-out infinite">⚠️ ÖNİZLEME SÜRÜMÜ</span>
+    </div>
+    <span style="color:rgba(255,255,255,.85);font-size:.85rem;line-height:1.4">Deneme süreniz <strong id='lb-countdown'></strong> sonra sona eriyor. Sitenizi aktif tutmak için ödeme yapın.</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:1.5rem;flex-shrink:0">
+    <a href="https://lapsbrick.com/" target="_blank" rel="noopener" class="laps-brick-logo-link">
+      <svg width="24" height="24" viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="14" height="9" rx="2.2" fill="#00F0FF" opacity=".92"/><rect x="18" y="2" width="14" height="9" rx="2.2" fill="#8B5CF6" opacity=".92"/><rect x="8" y="13" width="18" height="9" rx="2.2" fill="#00F0FF" opacity=".76"/><rect x="2" y="24" width="14" height="8" rx="2.2" fill="#EA580C" opacity=".88"/><rect x="18" y="24" width="14" height="8" rx="2.2" fill="#00F0FF" opacity=".66"/></svg>
+      <span class="laps-brick-logo-text">LAPS <span>BRICK</span></span>
+    </a>
+    <a href="https://www.lapsbrick.com/products.html" target="_blank" rel="noopener" class="laps-brick-btn">ŞİMDİ ÖDE</a>
+  </div>
+</div>
+<style>:root{--lb-banner-h:0px}.header,nav,.navbar{top:var(--lb-banner-h,0px)!important;margin-top:0!important}</style>
+<script>
+(function(){
+  var END = new Date("2026-05-02T21:38:43.618Z");
+  function updateCountdown(){
+    var now = new Date();
+    var diff = END - now;
+    var el = document.getElementById("lb-countdown");
+    if(!el) return;
+    if(diff <= 0){ el.textContent = "0 gün"; return; }
+    var days = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var mins = Math.floor((diff % 3600000) / 60000);
+    var secs = Math.floor((diff % 60000) / 1000);
+    el.textContent = days + "g " + hours + "s " + mins + "d " + secs + "sn";
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+  function updateOffset(){
+    var b = document.getElementById("laps-brick-payment-banner");
+    if(b){
+      var h = b.offsetHeight;
+      document.documentElement.style.setProperty("--lb-banner-h", h+"px");
+      document.querySelectorAll("header,.header,nav,.navbar").forEach(function(el){
+        var s = window.getComputedStyle(el);
+        if(s.position==="fixed"||s.position==="absolute"||s.position==="sticky") el.style.top=h+"px";
+      });
+    }
+  }
+  window.addEventListener("resize",updateOffset);
+  window.addEventListener("DOMContentLoaded",updateOffset);
+  setTimeout(updateOffset,100);
+  updateOffset();
+})();
+</script>
+<!-- =============================================================== -->
+
+
+<!-- NAVIGATION -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-brand-ivory/95 backdrop-blur-md border-b border-brand-navy/10">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 py-4 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-3">
+      <img src="https://res.cloudinary.com/dlfzvqf9k/image/upload/assets/PHA-004/logo.png" class="h-10 w-auto" alt="Orenda Extraction Logo">
+      <span class="hidden sm:block font-display text-xl font-semibold text-brand-navy tracking-wide">Orenda Extraction</span>
+    </a>
+    
+    <div class="hidden lg:flex items-center gap-8">
+      <a href="#anasayfa" class="text-sm font-medium text-brand-navy hover:text-brand-gold transition-colors">Ana Sayfa</a>
+      <a href="#hakkimizda" class="text-sm font-medium text-brand-navy hover:text-brand-gold transition-colors">Hakkımızda</a>
+      <a href="#urunler" class="text-sm font-medium text-brand-navy hover:text-brand-gold transition-colors">Ürünler</a>
+      <a href="#surec" class="text-sm font-medium text-brand-navy hover:text-brand-gold transition-colors">Süreç</a>
+      <a href="#iletisim" class="text-sm font-medium text-brand-navy hover:text-brand-gold transition-colors">İletişim</a>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <a href="https://www.instagram.com/orendaextraction/" target="_blank" class="text-brand-navy hover:text-brand-gold transition-colors text-lg">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://wa.me/905356472140" target="_blank" class="hidden md:inline-flex items-center gap-2 bg-brand-navy text-brand-ivory px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-brand-gold hover:text-brand-navy transition-all">
+        <i class="fas fa-leaf text-xs"></i>
+        Ücretsiz Danışmanlık
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="anasayfa" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+  <!-- Background Image -->
+  <div class="absolute inset-0 overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1628771065518-0d82f1938462?w=1920&q=80" class="hero-bg w-full h-full object-cover absolute inset-0" alt="Botanical extraction laboratory">
+    <div class="absolute inset-0 bg-gradient-to-br from-brand-navy/85 via-brand-navy/70 to-brand-green/60"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/60 to-transparent"></div>
+  </div>
+  
+  <!-- Decorative elements -->
+  <div class="absolute top-32 left-10 w-32 h-32 border border-brand-gold/30 rounded-full float hidden lg:block"></div>
+  <div class="absolute bottom-32 right-10 w-20 h-20 border border-brand-gold/40 rounded-full float hidden lg:block" style="animation-delay:1s"></div>
+  
+  <!-- Content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 py-20 grid lg:grid-cols-12 gap-12 items-center w-full">
+    <div class="lg:col-span-7 text-brand-ivory">
+      <div class="inline-flex items-center gap-3 bg-brand-gold/15 border border-brand-gold/40 backdrop-blur-sm px-5 py-2 rounded-full mb-8">
+        <span class="w-2 h-2 bg-brand-gold rounded-full animate-pulse"></span>
+        <span class="text-xs font-medium tracking-[0.2em] uppercase text-brand-gold">Bilimsel Ekstraksiyon • İstanbul</span>
+      </div>
+      
+      <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-black leading-[1.05] mb-8 tracking-tight">
+        Gücü <span class="italic text-brand-gold">Kaynağından</span><br>
+        Çıkarıyoruz
+      </h1>
+      
+      <p class="text-lg md:text-xl text-brand-ivory/85 max-w-2xl leading-relaxed mb-10 font-light">
+        Doğanın saf potansiyelini modern bilimle buluşturuyoruz. Orenda Extraction olarak, yüksek saflıkta botanik ekstraktlar ile sağlık ve refahın geleceğini şekillendiriyoruz.
+      </p>
+      
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="#iletisim" style="--pulse-color:200,169,81" class="pulse-btn inline-flex items-center gap-3 bg-gradient-to-r from-brand-gold to-[#d4b961] text-brand-navy px-8 py-4 rounded-full font-semibold hover:scale-105 transition-transform shadow-2xl">
+          <i class="fas fa-leaf"></i>
+          Ücretsiz Danışmanlık Alın
+        </a>
+        <a href="#hakkimizda" class="inline-flex items-center gap-3 text-brand-ivory border border-brand-ivory/40 backdrop-blur-sm px-8 py-4 rounded-full font-medium hover:bg-brand-ivory hover:text-brand-navy transition-all">
+          Keşfet
+          <i class="fas fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+      
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-6 mt-16 max-w-xl">
+        <div class="border-l-2 border-brand-gold pl-4">
+          <div class="font-display text-3xl md:text-4xl font-bold text-brand-gold">%99.8</div>
+          <div class="text-xs uppercase tracking-wider text-brand-ivory/70 mt-1">Saflık Oranı</div>
+        </div>
+        <div class="border-l-2 border-brand-gold pl-4">
+          <div class="font-display text-3xl md:text-4xl font-bold text-brand-gold">15+</div>
+          <div class="text-xs uppercase tracking-wider text-brand-ivory/70 mt-1">Yıllık Tecrübe</div>
+        </div>
+        <div class="border-l-2 border-brand-gold pl-4">
+          <div class="font-display text-3xl md:text-4xl font-bold text-brand-gold">100%</div>
+          <div class="text-xs uppercase tracking-wider text-brand-ivory/70 mt-1">Doğal Kaynak</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Vertical Product Showcase -->
+    <div class="lg:col-span-5 flex justify-center lg:justify-end">
+      <div class="relative">
+        <div class="absolute -inset-6 bg-gradient-to-br from-brand-gold/30 to-brand-green/20 rounded-3xl blur-2xl"></div>
+        <div class="relative aspect-[9/16] w-72 md:w-80 rounded-3xl overflow-hidden border border-brand-gold/40 shadow-2xl bg-brand-navy/40 backdrop-blur-sm">
+          <video autoplay muted loop playsinline class="w-full h-full object-cover">
+            <source src="https://res.cloudinary.com/dlfzvqf9k/video/upload/assets/PHA-004/product_video.mp4" type="video/mp4">
+          </video>
+          <div class="absolute top-4 right-4 bg-brand-ivory/95 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-2">
+            <span class="w-1.5 h-1.5 bg-brand-green rounded-full animate-pulse"></span>
+            <span class="text-[10px] font-semibold tracking-wider uppercase text-brand-navy">Premium</span>
+          </div>
+        </div>
+        <!-- Floating badge -->
+        <div class="absolute -bottom-6 -left-6 bg-brand-ivory shadow-2xl rounded-2xl p-4 float border border-brand-gold/20 hidden md:block">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center">
+              <i class="fas fa-flask text-brand-green"></i>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-brand-navy/60">Sertifikalı</div>
+              <div class="font-display text-sm font-bold text-brand-navy">Lab Tested</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-brand-ivory/60 flex flex-col items-center gap-2">
+    <span class="text-[10px] uppercase tracking-[0.3em]">Kaydır</span>
+    <i class="fas fa-chevron-down text-xs animate-bounce"></i>
+  </div>
+</section>
+<section id="hizmetler" class="py-24 bg-offwhite">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="fade-up text-center mb-16">
+      <span class="inline-block px-4 py-1 bg-forest/10 text-forest rounded-full text-sm font-semibold tracking-wider uppercase mb-4">Hizmetlerimiz</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-navy mb-6">Bilimsel Uzmanlık, Güvenilir Çözümler</h2>
+      <p class="text-lg text-navy/70 max-w-3xl mx-auto">Ar-Ge odaklı biyoteknoloji yaklaşımımızla karnıyarık otu (psyllium) takviye edici gıda üretiminden ihracata kadar tam kapsamlı hizmet sunuyoruz.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white border border-navy/10 rounded-2xl p-8 h-full hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="w-14 h-14 rounded-xl bg-forest/10 flex items-center justify-center mb-6">
+          <i class="fas fa-flask text-forest text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-navy mb-3">Ar-Ge ve Formülasyon</h3>
+        <p class="text-navy/70 text-sm leading-relaxed mb-4 flex-grow">Bitki bazlı biyoteknoloji alanında ileri düzey araştırma ve geliştirme süreçleri ile bilimsel temelli ürün formülasyonu.</p>
+        <span class="text-forest text-sm font-semibold flex items-center gap-2">Detaylı Bilgi <i class="fas fa-arrow-right text-xs"></i></span>
+      </div>
+
+      <div class="bg-white border border-navy/10 rounded-2xl p-8 h-full hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center mb-6">
+          <i class="fas fa-seedling text-gold text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-navy mb-3">Takviye Edici Gıda Üretimi</h3>
+        <p class="text-navy/70 text-sm leading-relaxed mb-4 flex-grow">T.C. Tarım ve Orman Bakanlığı onaylı, TR-34-K-048026 kayıt numaralı tesisimizde standartlara uygun üretim.</p>
+        <span class="text-forest text-sm font-semibold flex items-center gap-2">Detaylı Bilgi <i class="fas fa-arrow-right text-xs"></i></span>
+      </div>
+
+      <div class="bg-white border border-navy/10 rounded-2xl p-8 h-full hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="w-14 h-14 rounded-xl bg-forest/10 flex items-center justify-center mb-6">
+          <i class="fas fa-prescription-bottle-medical text-forest text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-navy mb-3">Eczane Tedariki</h3>
+        <p class="text-navy/70 text-sm leading-relaxed mb-4 flex-grow">Türkiye genelinde eczanelere düzenli ve güvenilir ürün tedariki ile sağlık profesyonellerinin yanında.</p>
+        <span class="text-forest text-sm font-semibold flex items-center gap-2">Detaylı Bilgi <i class="fas fa-arrow-right text-xs"></i></span>
+      </div>
+
+      <div class="bg-white border border-navy/10 rounded-2xl p-8 h-full hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center mb-6">
+          <i class="fas fa-globe text-gold text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-navy mb-3">İhracat & Distribütörlük</h3>
+        <p class="text-navy/70 text-sm leading-relaxed mb-4 flex-grow">Menşei Türkiye olan ürünlerimiz için uluslararası pazarlarda distribütörlük ağı ve ihracat operasyonları.</p>
+        <span class="text-forest text-sm font-semibold flex items-center gap-2">Detaylı Bilgi <i class="fas fa-arrow-right text-xs"></i></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hakkimizda" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div class="fade-up">
+        <span class="inline-block px-4 py-1 bg-forest/10 text-forest rounded-full text-sm font-semibold tracking-wider uppercase mb-4">Hakkımızda</span>
+        <h2 class="text-4xl md:text-5xl font-bold text-navy mb-6">Doğadan Gelen Gücü Bilimle Buluşturuyoruz</h2>
+        <p class="text-lg text-navy/70 mb-6 leading-relaxed">Orenda Extraction Biyoteknoloji Ltd. Şti., Ar-Ge odaklı bitki bazlı biyoteknoloji alanında faaliyet gösteren, Türkiye merkezli bir şirkettir. İlk ürünümüz olan karnıyarık otu (psyllium) takviye edici gıda ile sağlık sektöründe güvenilir bir çözüm ortağı olmayı hedefliyoruz.</p>
+        <p class="text-navy/70 mb-8 leading-relaxed">İstanbul Teknopark'ta konumlanan laboratuvarımızda, uluslararası standartlarda üretim yapıyor; eczanelerden başlayarak yurtdışı distribütörlük ağlarına uzanan bir büyüme stratejisi izliyoruz.</p>
+
+        <div class="grid grid-cols-3 gap-6 mb-8">
+          <div>
+            <div class="text-4xl font-bold text-forest mb-2"><span class="counter" data-target="100">0</span>%</div>
+            <p class="text-sm text-navy/60">Doğal Ham Madde</p>
+          </div>
+          <div>
+            <div class="text-4xl font-bold text-gold mb-2"><span class="counter" data-target="15">0</span>+</div>
+            <p class="text-sm text-navy/60">Eczane Ağı</p>
+          </div>
+          <div>
+            <div class="text-4xl font-bold text-forest mb-2"><span class="counter" data-target="3">0</span></div>
+            <p class="text-sm text-navy/60">Resmi Onay</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 bg-offwhite rounded-xl border border-navy/5">
+          <i class="fas fa-shield-halved text-forest text-2xl"></i>
+          <div class="text-sm text-navy/70">
+            <span class="font-semibold text-navy">Üretici Kayıt No:</span> TR-34-K-048026<br>
+            <span class="font-semibold text-navy">Onay No:</span> 022066-03.12.2024
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-up relative">
+        <div class="absolute -top-6 -left-6 w-32 h-32 bg-forest/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-6 -right-6 w-40 h-40 bg-gold/10 rounded-full blur-2xl"></div>
+        <div class="relative grid grid-cols-2 gap-4">
+          <div class="overflow-hidden rounded-2xl aspect-[3/4] bg-offwhite">
+            <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&q=80" class="img-zoom w-full h-full object-cover" alt="Laboratuvar">
+          </div>
+          <div class="space-y-4">
+            <div class="overflow-hidden rounded-2xl aspect-square bg-offwhite">
+              <img src="https://images.unsplash.com/photo-1628595351029-c2bf17511435?w=600&q=80" class="img-zoom w-full h-full object-cover" alt="Bilim">
+            </div>
+            <div class="bg-navy rounded-2xl p-6 text-white">
+              <i class="fas fa-microscope text-gold text-2xl mb-3"></i>
+              <p class="text-sm font-semibold mb-1">Teknopark İstanbul</p>
+              <p class="text-xs text-white/70">Pendik / İstanbul</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sorun-cozum" class="py-24 bg-navy">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="fade-up text-center mb-16">
+      <span class="inline-block px-4 py-1 bg-gold/20 text-gold rounded-full text-sm font-semibold tracking-wider uppercase mb-4">Sektörel Yaklaşım</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Sektörün Kritik Sorunlarına Profesyonel Çözümler</h2>
+      <p class="text-lg text-white/70 max-w-3xl mx-auto">Takviye edici gıda sektöründe karşılaşılan güvenilirlik, tedarik ve teknik destek sorunlarına bilimsel ve sürdürülebilir yanıtlar sunuyoruz.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center">
+            <i class="fas fa-triangle-exclamation text-gold"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Sektörel Zorluklar</h3>
+        </div>
+        <ul class="space-y-4">
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-xmark text-gold/80 mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Güvenilmez Tedarikçiler</p>
+              <p class="text-white/60 text-sm">Kalite standartlarına uymayan, belgesiz üretim yapan firmaların yarattığı güven problemi.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-xmark text-gold/80 mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Uzun Teslimat Süreleri</p>
+              <p class="text-white/60 text-sm">Eczane stok yönetimini olumsuz etkileyen, planlama zorluğu yaratan gecikmeler.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-xmark text-gold/80 mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Düşük Verimlilik</p>
+              <p class="text-white/60 text-sm">Bilimsel temelden yoksun, etkinliği kanıtlanmamış ürünlerin pazara sunulması.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <i class="fas fa-circle-xmark text-gold/80 mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Teknik Destek Eksikliği</p>
+              <p class="text-white/60 text-sm">Ürün bilgisi ve bilimsel danışmanlık sağlamayan, satış sonrası iletişimi zayıf tedarikçiler.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-forest/20 backdrop-blur-sm border border-forest/30 rounded-2xl p-8 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-lg bg-forest/40 flex items-center justify-center">
+            <i class="fas fa-check-double text-white"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Orenda Yaklaşımı</h3>
+        </div>
+        <ul class="space-y-4">
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-check text-forest mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Resmi Kayıtlı Üretim</p>
+              <p class="text-white/70 text-sm">TR-34-K-048026 üretici kayıt numarası ve Bakanlık onaylı takviye edici gıda lisansı ile tam güvence.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-check text-forest mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Hızlı ve Planlı Tedarik</p>
+              <p class="text-white/70 text-sm">Güçlü lojistik altyapımız ile eczanelere düzenli, öngörülebilir teslimat süreçleri.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 pb-4 border-b border-white/10">
+            <i class="fas fa-circle-check text-forest mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Ar-Ge Odaklı Formülasyon</p>
+              <p class="text-white/70 text-sm">Teknopark İstanbul'daki laboratuvarımızda bilimsel temelli, etkinliği kanıtlanmış ürünler.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <i class="fas fa-circle-check text-forest mt-1"></i>
+            <div>
+              <p class="text-white font-semibold mb-1">Uzman Teknik Danışmanlık</p>
+              <p class="text-white/70 text-sm">Ürünlerimiz hakkında kapsamlı bilimsel bilgi ve satış sonrası sürekli destek hizmeti.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="referanslar" class="py-24 bg-offwhite relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-96 h-96 bg-forest/5 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="fade-up text-center mb-16">
+      <span class="inline-block px-4 py-1 bg-forest/10 text-forest rounded-full text-sm font-semibold tracking-wider uppercase mb-4">Referanslar</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-navy mb-6">Partnerlerimizin Güveni</h2>
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="flex text-gold text-2xl">
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+        </div>
+        <span class="text-5xl font-bold text-navy">4.9</span>
+        <span class="text-navy/60">/ 5.0</span>
+      </div>
+      <p class="text-navy/70">Eczane ve distribütör ortaklarımızın değerlendirmelerine göre</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-white/60 backdrop-blur-lg border border-white rounded-2xl p-8 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <div class="flex text-gold mb-4">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+        </div>
+        <i class="fas fa-quote-left text-forest/30 text-3xl mb-4"></i>
+        <p class="text-navy/80 mb-6 leading-relaxed">Orenda Extraction'ın psyllium ürünü, eczanemizde en çok tercih edilen takviye edici gıdalar arasında yer aldı. Bilimsel altyapı ve kalite standardı gerçekten üst seviye.</p>
+        <div class="flex items-center gap-4 pt-6 border-t border-navy/10">
+          <div class="w-12 h-12 rounded-full bg-forest/10 flex items-center justify-center">
+            <i class="fas fa-user-doctor text-forest"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-navy">Ecz. Mehmet Kaya</p>
+            <p class="text-sm text-navy/60">Şifa Eczanesi, İstanbul</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur-lg border border-white rounded-2xl p-8 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <div class="flex text-gold mb-4">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+        </div>
+        <i class="fas fa-quote-left text-forest/30 text-3xl mb-4"></i>
+        <p class="text-navy/80 mb-6 leading-relaxed">Resmi onaylar ve üretim süreçlerindeki şeffaflık, distribütörlük iş birliğimizde en belirleyici faktör oldu. Avrupa pazarında güçlü bir konumlanma sağladık.</p>
+        <div class="flex items-center gap-4 pt-6 border-t border-navy/10">
+          <div class="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center">
+            <i class="fas fa-briefcase text-gold"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-navy">Dr. Ayşe Demir</p>
+            <p class="text-sm text-navy/60">Health Plus GmbH, Almanya</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/60 backdrop-blur-lg border border-white rounded-2xl p-8 hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <div class="flex text-gold mb-4">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+        </div>
+        <i class="fas fa-quote-left text-forest/30 text-3xl mb-4"></i>
+        <p class="text-navy/80 mb-6 leading-relaxed">Teknopark'taki laboratuvarlarını ziyaret ettik. Ar-Ge yaklaşımı ve kalite kontrol süreçleri uluslararası standartlarda. Uzun vadeli ortaklık için ideal.</p>
+        <div class="flex items-center gap-4 pt-6 border-t border-navy/10">
+          <div class="w-12 h-12 rounded-full bg-forest/10 flex items-center justify-center">
+            <i class="fas fa-user-tie text-forest"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-navy">Can Özdemir</p>
+            <p class="text-sm text-navy/60">Nova Pharma Distribution</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.querySelectorAll('.fade-up').forEach(el=>{new IntersectionObserver(([e])=>{if(e.isIntersecting)el.classList.add('visible')},{threshold:.15}).observe(el)});
+
+document.querySelectorAll('.counter').forEach(el=>{
+  new IntersectionObserver(([e],o)=>{
+    if(e.isIntersecting){
+      const target=+el.dataset.target;let cur=0;const step=target/60;
+      const t=setInterval(()=>{cur+=step;if(cur>=target){el.textContent=target;clearInterval(t)}else el.textContent=Math.floor(cur)},25);
+      o.disconnect();
+    }
+  },{threshold:.5}).observe(el);
+});
+</script>
+<!-- Yaratıcı Element: İstatistik Sayacı -->
+<section id="istatistikler" class="py-24 bg-navy relative overflow-hidden reveal">
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 w-72 h-72 bg-gold rounded-full blur-3xl"></div>
+    <div class="absolute bottom-10 right-10 w-96 h-96 bg-gold rounded-full blur-3xl"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16">
+      <span class="text-gold uppercase tracking-widest text-sm font-semibold">Rakamlarla Biz</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-white mt-4 mb-6">Güvenin Somut Kanıtı</h2>
+      <p class="text-gray-300 max-w-2xl mx-auto">Yılların deneyimi ve yüzlerce başarılı projeyle profesyonel ekstraksiyon hizmetleri sunuyoruz.</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="stat-card group relative bg-navy border border-gold/20 rounded-2xl p-8 text-center hover:border-gold transition-all duration-500 hover:-translate-y-2">
+        <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <i class="fa-solid fa-flask text-gold text-4xl mb-4"></i>
+        <div class="counter text-5xl font-bold text-white mb-2" data-target="850">0</div>
+        <p class="text-gray-400 uppercase tracking-wider text-sm">Tamamlanan Proje</p>
+      </div>
+      <div class="stat-card group relative bg-navy border border-gold/20 rounded-2xl p-8 text-center hover:border-gold transition-all duration-500 hover:-translate-y-2">
+        <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <i class="fa-solid fa-users text-gold text-4xl mb-4"></i>
+        <div class="counter text-5xl font-bold text-white mb-2" data-target="1240">0</div>
+        <p class="text-gray-400 uppercase tracking-wider text-sm">Mutlu Müşteri</p>
+      </div>
+      <div class="stat-card group relative bg-navy border border-gold/20 rounded-2xl p-8 text-center hover:border-gold transition-all duration-500 hover:-translate-y-2">
+        <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <i class="fa-solid fa-award text-gold text-4xl mb-4"></i>
+        <div class="counter text-5xl font-bold text-white mb-2" data-target="12">0</div>
+        <p class="text-gray-400 uppercase tracking-wider text-sm">Yıllık Deneyim</p>
+      </div>
+      <div class="stat-card group relative bg-navy border border-gold/20 rounded-2xl p-8 text-center hover:border-gold transition-all duration-500 hover:-translate-y-2">
+        <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <i class="fa-solid fa-clock text-gold text-4xl mb-4"></i>
+        <div class="counter text-5xl font-bold text-white mb-2" data-target="24">0</div>
+        <p class="text-gray-400 uppercase tracking-wider text-sm">Saat Destek</p>
+      </div>
+    </div>
+
+    <div class="mt-16 bg-navy/50 backdrop-blur border border-gold/20 rounded-2xl p-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-gold"></span>
+          </span>
+          <span class="text-white font-semibold">Canlı Proje Durumu</span>
+        </div>
+        <span class="text-gold text-sm" id="liveTime"></span>
+      </div>
+      <div class="space-y-3">
+        <div class="flex justify-between text-sm text-gray-300 mb-1"><span>Aktif Projeler</span><span id="p1">0%</span></div>
+        <div class="w-full bg-white/5 rounded-full h-2"><div class="progress-bar bg-gold h-2 rounded-full" data-width="78"></div></div>
+        <div class="flex justify-between text-sm text-gray-300 mb-1 mt-4"><span>Müşteri Memnuniyeti</span><span id="p2">0%</span></div>
+        <div class="w-full bg-white/5 rounded-full h-2"><div class="progress-bar bg-gold h-2 rounded-full" data-width="98"></div></div>
+        <div class="flex justify-between text-sm text-gray-300 mb-1 mt-4"><span>Zamanında Teslim</span><span id="p3">0%</span></div>
+        <div class="w-full bg-white/5 rounded-full h-2"><div class="progress-bar bg-gold h-2 rounded-full" data-width="95"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- İletişim -->
+<section id="iletisim" class="py-24 bg-cream reveal">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <span class="text-gold uppercase tracking-widest text-sm font-semibold">İletişim</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-navy mt-4 mb-6">Bize Ulaşın</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">Sorularınız ve projeleriniz için bizimle iletişime geçin. Size en kısa sürede dönüş sağlayacağız.</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-12">
+      <div class="space-y-6">
+        <div class="flex items-start gap-5 p-6 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="flex-shrink-0 w-14 h-14 bg-navy rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-location-dot text-gold text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy text-lg mb-1">Adres</h3>
+            <p class="text-gray-600">İstanbul, Türkiye</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-5 p-6 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="flex-shrink-0 w-14 h-14 bg-navy rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-phone text-gold text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy text-lg mb-1">Telefon</h3>
+            <a href="tel:+905356472140" class="text-gray-600 hover:text-gold transition">+90 535 647 21 40</a>
+          </div>
+        </div>
+        <div class="flex items-start gap-5 p-6 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="flex-shrink-0 w-14 h-14 bg-navy rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-envelope text-gold text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy text-lg mb-1">E-posta</h3>
+            <a href="mailto:busra.yuksel2016@gmail.com" class="text-gray-600 hover:text-gold transition">busra.yuksel2016@gmail.com</a>
+          </div>
+        </div>
+        <div class="flex items-start gap-5 p-6 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="flex-shrink-0 w-14 h-14 bg-navy rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-clock text-gold text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy text-lg mb-1">Çalışma Saatleri</h3>
+            <p class="text-gray-600">Pzt - Cmt: 09:00 - 19:00</p>
+          </div>
+        </div>
+      </div>
+      <form class="bg-white rounded-2xl shadow-xl p-8 space-y-5">
+        <div>
+          <label class="block text-navy font-semibold mb-2">Ad Soyad</label>
+          <input type="text" class="w-full px-5 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-gold transition" placeholder="Adınız">
+        </div>
+        <div>
+          <label class="block text-navy font-semibold mb-2">E-posta</label>
+          <input type="email" class="w-full px-5 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-gold transition" placeholder="ornek@mail.com">
+        </div>
+        <div>
+          <label class="block text-navy font-semibold mb-2">Telefon</label>
+          <input type="tel" class="w-full px-5 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-gold transition" placeholder="+90">
+        </div>
+        <div>
+          <label class="block text-navy font-semibold mb-2">Mesajınız</label>
+          <textarea rows="4" class="w-full px-5 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-gold transition" placeholder="Mesajınızı yazın..."></textarea>
+        </div>
+        <button type="submit" class="w-full bg-navy text-gold font-bold py-4 rounded-xl hover:bg-gold hover:text-navy transition-all duration-300 uppercase tracking-wider">
+          Gönder <i class="fa-solid fa-paper-plane ml-2"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Maps -->
+<section class="py-24 bg-white reveal">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <span class="text-gold uppercase tracking-widest text-sm font-semibold">Konum</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-navy mt-4 mb-6">Bizi Ziyaret Edin</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">İstanbul'un kalbinde sizleri ağırlıyoruz.</p>
+    </div>
+    <div class="rounded-2xl shadow-2xl overflow-hidden">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d48173.68108843905!2d28.939502!3d41.022606!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cab7650656bd63%3A0x8ca058b28c20b6c3!2sIstanbul!5e0!3m2!1sen!2str!4v1700000000000" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-navy text-white pt-16 pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-2">
+        <img src="https://res.cloudinary.com/dlfzvqf9k/image/upload/assets/PHA-004/logo.png" class="h-8 w-auto mb-4" alt="logo">
+        <p class="text-gray-400 max-w-md mb-6">Orenda Extraction, profesyonel ekstraksiyon hizmetleri ile güvenilir ve kaliteli çözümler sunar.</p>
+        <div class="flex gap-3">
+          <a href="https://www.instagram.com/orendaextraction/" target="_blank" class="w-10 h-10 border border-gold/30 rounded-full flex items-center justify-center hover:bg-gold hover:text-navy transition">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-gold font-bold mb-4 uppercase tracking-wider text-sm">Hızlı Menü</h4>
+        <ul class="space-y-2 text-gray-400">
+          <li><a href="#" class="hover:text-gold transition">Ana Sayfa</a></li>
+          <li><a href="#hizmetler" class="hover:text-gold transition">Hizmetler</a></li>
+          <li><a href="#hakkimizda" class="hover:text-gold transition">Hakkımızda</a></li>
+          <li><a href="#iletisim" class="hover:text-gold transition">İletişim</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-gold font-bold mb-4 uppercase tracking-wider text-sm">İletişim</h4>
+        <ul class="space-y-2 text-gray-400">
+          <li><i class="fa-solid fa-location-dot text-gold mr-2"></i>İstanbul, Türkiye</li>
+          <li><i class="fa-solid fa-phone text-gold mr-2"></i>+90 535 647 21 40</li>
+          <li class="break-all"><i class="fa-solid fa-envelope text-gold mr-2"></i>busra.yuksel2016@gmail.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 text-center text-gray-400 text-sm">
+      © <span id="yr"></span> Orenda Extraction. Tüm hakları saklıdır.
+    </div>
+    <div style='border-top:1px solid rgba(255,255,255,0.1);margin-top:2rem;padding-top:1rem;text-align:center;opacity:0.6;font-size:0.75rem;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px'>
+      <svg width='16' height='16' viewBox='0 0 34 34' fill='none'><rect x='2' y='2' width='14' height='9' rx='2.2' fill='#00F0FF' opacity='.92'/><rect x='18' y='2' width='14' height='9' rx='2.2' fill='#8B5CF6' opacity='.92'/><rect x='8' y='13' width='18' height='9' rx='2.2' fill='#00F0FF' opacity='.76'/><rect x='2' y='24' width='14' height='8' rx='2.2' fill='#EA580C' opacity='.88'/><rect x='18' y='24' width='14' height='8' rx='2.2' fill='#00F0FF' opacity='.66'/></svg>
+      <a href='https://lapsbrick.com' target='_blank' style='color:#00F0FF;text-decoration:none;font-weight:600'>Powered by Laps Brick Solutions</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .reveal { transform: translateY(30px); transition: transform 0.7s ease; }
+  .reveal.visible { transform: translateY(0); }
+  @keyframes progressFill { from { width: 0; } }
+  .progress-bar { transition: width 1.5s ease-out; width: 0; }
+</style>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+    });
+  });
+
+  // Hamburger
+  const hb = document.getElementById('hamburger');
+  const mm = document.getElementById('mobileMenu');
+  if (hb && mm) hb.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+  // Live time
+  function updateTime() {
+    const d = new Date();
+    const t = document.getElementById('liveTime');
+    if (t) t.textContent = d.toLocaleTimeString('tr-TR');
+  }
+  setInterval(updateTime, 1000); updateTime();
+
+  // Counter animation
+  function animateCounter(el) {
+    const target = +el.dataset.target;
+    const duration = 2000;
+    const start = performance.now();
+    function upd(now) {
+      const p = Math.min((now - start) / duration, 1);
+      el.textContent = Math.floor(p * target).toLocaleString('tr-TR');
+      if (p < 1) requestAnimationFrame(upd);
+    }
+    requestAnimationFrame(upd);
+  }
+
+  // Intersection Observer
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.counter').forEach(c => {
+          if (!c.dataset.done) { animateCounter(c); c.dataset.done = '1'; }
+        });
+        e.target.querySelectorAll('.progress-bar').forEach((b, i) => {
+          setTimeout(() => {
+            b.style.width = b.dataset.width + '%';
+            const pid = document.getElementById('p' + (i+1));
+            if (pid) {
+              let cv = 0; const tv = +b.dataset.width;
+              const iv = setInterval(() => {
+                cv++; pid.textContent = cv + '%';
+                if (cv >= tv) clearInterval(iv);
+              }, 15);
+            }
+          }, i * 200);
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.reveal').forEach(s => io.observe(s));
+</script>
